@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../navigation/app_tab.dart';
 import '../providers/navigation_providers.dart';
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 
 /// One sub-view of a hub destination: the strip entry plus its screen.
@@ -73,6 +74,22 @@ class _HubScaffoldState extends ConsumerState<HubScaffold>
         _controller.animateTo(next);
       }
     });
+
+    // A skin that shows sub-tabs in its own shell gets the pages without
+    // this strip; selection still lives in [hubSubTabProvider].
+    final skin = UiSkin.of(context);
+    if (skin != null && skin.hubTabsInShell) {
+      final index = ref
+          .watch(hubSubTabProvider(widget.hub))
+          .clamp(0, widget.tabs.length - 1);
+      final body = skin.hubBody(
+        context,
+        hub: widget.hub,
+        index: index,
+        children: [for (final t in widget.tabs) t.child],
+      );
+      if (body != null) return body;
+    }
 
     final strip = _Strip.forBrass(context.brass);
     return Column(

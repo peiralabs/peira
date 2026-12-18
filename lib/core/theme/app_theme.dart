@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../skin/ui_skin.dart';
 import 'brass.dart';
 
 export 'brass.dart';
@@ -21,7 +22,17 @@ class AppTheme {
   static ThemeData dark([ThemePack pack = ThemePack.brass]) =>
       _build(Brightness.dark, pack);
 
-  static ThemeData _build(Brightness brightness, ThemePack pack) {
+  static ThemeData _build(Brightness requested, ThemePack pack) {
+    // A family with one palette (light == dark) keeps its own brightness
+    // whatever the appearance setting asks for.
+    final brightness = identical(pack.light, pack.dark)
+        ? (pack.dark.isDark ? Brightness.dark : Brightness.light)
+        : requested;
+    final base = _stock(brightness, pack);
+    return UiSkin.forBrass(pack.resolve(brightness))?.theme(base) ?? base;
+  }
+
+  static ThemeData _stock(Brightness brightness, ThemePack pack) {
     final isDark = brightness == Brightness.dark;
     final brass = pack.resolve(brightness);
     final scheme = ColorScheme.fromSeed(

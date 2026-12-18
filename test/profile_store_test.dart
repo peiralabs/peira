@@ -143,4 +143,29 @@ void main() {
       expect((await repo.load()).proxmoxUrl, office.proxmoxUrl);
     },
   );
+
+  test('each profile remembers its cluster nodes; switching keeps them and '
+      'deleting the profile removes them', () async {
+    final office = (await store.load()).activeId;
+    await store.rememberNodes(office, {'node2', 'node1'});
+    final home = (await store.create('Home')).profiles.last.id;
+    await store.switchTo(home);
+    await store.rememberNodes(home, {'pvehome01'});
+    expect(await store.knownNodes(), {
+      office: {'node1', 'node2'},
+      home: {'pvehome01'},
+    });
+
+    // Switching back neither stashes nor swaps the node lists.
+    await store.switchTo(office);
+    expect((await store.knownNodes())[home], {'pvehome01'});
+
+    // An unchanged list is not rewritten.
+    final before = await storage.readAll();
+    await store.rememberNodes(office, {'node1', 'node2'});
+    expect(await storage.readAll(), before);
+
+    await store.delete(home);
+    expect((await store.knownNodes()).keys, [office]);
+  });
 }

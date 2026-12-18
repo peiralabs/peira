@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 import '../theme/mol_motion.dart';
 
@@ -41,6 +42,10 @@ class FlipReadout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(
+      context,
+    )?.readout(context, text: text, fontSize: fontSize);
+    if (skinned != null) return skinned;
     final look = ReadoutLook.of(context, fontSize);
     return Container(
       padding: look.pad ?? EdgeInsets.all(fontSize * 0.14),

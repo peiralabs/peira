@@ -44,7 +44,7 @@ enum InstrumentKit {
     for (final pack in ThemePack.all) {
       if (identical(pack.dark, b) || identical(pack.light, b)) {
         return InstrumentKit.values.firstWhere(
-          (k) => k.name == pack.id,
+          (k) => k.name == (pack.kitId ?? pack.id),
           orElse: () => InstrumentKit.brass,
         );
       }

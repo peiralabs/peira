@@ -29,11 +29,14 @@ class _Adapter implements HttpClientAdapter {
         : await requestStream.expand((c) => c).toList();
     final key = '${o.method} ${o.path}';
     bodies[key] = bytes.isEmpty ? null : jsonDecode(utf8.decode(bytes));
+    final route = routes[key];
     return ResponseBody.fromString(
-      jsonEncode(routes[key] ?? {}),
+      route is String ? route : jsonEncode(route ?? {}),
       200,
       headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
+        Headers.contentTypeHeader: [
+          route is String ? 'text/event-stream' : Headers.jsonContentType,
+        ],
       },
     );
   }
@@ -103,7 +106,7 @@ void main() {
     expect(r.sources.single.url, 'https://www.proxmox.com/news');
     expect(a.bodies['POST /api/chat/completions'], {
       'model': 'qwen2.5:3b',
-      'stream': false,
+      'stream': true,
       'messages': [
         {'role': 'user', 'content': 'latest pve?'},
       ],
@@ -112,6 +115,63 @@ void main() {
         {'type': 'collection', 'id': 'kb1'},
       ],
     });
+  });
+
+  test('a streamed completion joins deltas and keeps sources', () async {
+    String ev(Object o) => 'data: ${jsonEncode(o)}\n\n';
+    final a = _Adapter({
+      'POST /api/chat/completions': [
+        ev({
+          'sources': [
+            {
+              'source': {'name': 'web'},
+              'metadata': [
+                {'title': 'PVE', 'source': 'https://pve.proxmox.com'},
+              ],
+            },
+          ],
+        }),
+        ev({
+          'choices': [
+            {
+              'delta': {'content': 'PVE '},
+            },
+          ],
+        }),
+        ev({
+          'choices': [
+            {
+              'delta': {'content': '9.1'},
+            },
+          ],
+        }),
+        'data: [DONE]\n\n',
+      ].join(),
+    });
+    final r = await _api(
+      a,
+    ).complete('lfm2.5:8b', const [OwMessage('user', 'q')], webSearch: true);
+    expect(r.content, 'PVE 9.1');
+    expect(r.sources.single.url, 'https://pve.proxmox.com');
+  });
+
+  test('a streamed upstream error surfaces as an exception', () async {
+    final a = _Adapter({
+      'POST /api/chat/completions':
+          'data: ${jsonEncode({
+            'error': {'message': 'Open WebUI: Server Connection Error'},
+          })}\n\n',
+    });
+    await expectLater(
+      _api(a).complete('m', const [OwMessage('user', 'q')]),
+      throwsA(
+        isA<OpenWebUiException>().having(
+          (e) => e.message,
+          'message',
+          contains('Server Connection Error'),
+        ),
+      ),
+    );
   });
 
   test('chat history walks the current branch of the tree', () async {

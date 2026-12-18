@@ -20,7 +20,8 @@ API, natively, with no embedded web pages. Say it *PAY-rah*.
   button for whatever its API cannot do.
 - **Metrics and media:** Prometheus telemetry, Loki logs, Jellyfin and Plex
   status, Radarr, Sonarr, Prowlarr and qBittorrent.
-- **A terminal** whose SSH targets come from the live Proxmox inventory, and a
+- **A terminal** whose SSH targets come from the live Proxmox inventory and
+  which can start your installed Claude Code in a folder you pick, plus a
   Tailscale view.
 - **Set up in one step:** fill in a setup file once and import it; tabs for
   services you don't run stay out of the sidebar; a built-in guide walks you

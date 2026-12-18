@@ -305,7 +305,7 @@ final class PbsOverviewProvider
   }
 }
 
-String _$pbsOverviewHash() => r'cbdbe783ad63ff919813ee6aa985272833539fe0';
+String _$pbsOverviewHash() => r'7d2f7caf4ef40fe62b178527bf2cf742854f3373';
 
 final class PbsOverviewFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<PbsOverviewData>, PbsSlot> {

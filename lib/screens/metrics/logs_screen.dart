@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/loki_api.dart';
 import '../../core/providers/loki_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/mol_motion.dart';
 import '../../core/theme/phosphor.dart';
@@ -163,7 +164,9 @@ class _HostChip extends StatelessWidget {
           horizontal: MolSpace.md,
           vertical: MolSpace.xs,
         ),
-        decoration: BoxDecoration(
+        decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: selected
+                ? brass.giltBright.withValues(alpha: 0.65)
+                : brass.hairline) ?? BoxDecoration(
           borderRadius: BorderRadius.circular(MolRadius.pill),
           border: Border.all(
             color: selected
@@ -220,7 +223,7 @@ class _LogList extends StatelessWidget {
                 Text(
                   _hhmmss(e.ts),
                   style: TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: monoFamily(context),
                     fontSize: 12,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -232,7 +235,7 @@ class _LogList extends StatelessWidget {
                     e.host,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: monoFamily(context),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: brass.bronze,
@@ -244,7 +247,7 @@ class _LogList extends StatelessWidget {
                   child: Text(
                     e.unit.isEmpty ? e.line : '[${e.unit}] ${e.line}',
                     style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: monoFamily(context),
                       fontSize: 12.5,
                       height: 1.45,
                       color: trouble

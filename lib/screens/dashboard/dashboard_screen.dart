@@ -13,6 +13,7 @@ import '../../core/providers/grafana_providers.dart';
 import '../../core/providers/navigation_providers.dart';
 import '../../core/providers/proxmox_providers.dart';
 import '../../core/providers/sweep_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/mol_motion.dart';
 import '../../core/theme/phosphor.dart';
@@ -71,6 +72,11 @@ class DashboardScreen extends ConsumerWidget {
     final history = ref.watch(clusterCpuHistoryProvider);
     final nodeHistory = ref.watch(nodeCpuHistoryProvider);
     final tasks = ref.watch(recentTasksProvider);
+
+    // A skinned family draws its own dashboard (after the history listeners
+    // above, so the trend keeps sampling).
+    final skinned = UiSkin.of(context)?.dashboard(context);
+    if (skinned != null) return skinned;
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -946,7 +952,7 @@ class _AlertsCard extends StatelessWidget {
                 for (final a in active)
                   _AlertRow(
                     alert: a,
-                    onTap: () => _triageAlert(context, a, onOpen),
+                    onTap: () => triageAlert(context, a, onOpen),
                   ),
             ],
           );
@@ -959,7 +965,7 @@ class _AlertsCard extends StatelessWidget {
 /// Alert triage: open the alert's runbook/generator URL in the browser so the
 /// operator lands on the firing query or the runbook. Falls back to the Metrics
 /// tab ([onOpen]) when the alert carries no link.
-Future<void> _triageAlert(
+Future<void> triageAlert(
   BuildContext context,
   GrafanaAlert alert,
   VoidCallback onOpen,

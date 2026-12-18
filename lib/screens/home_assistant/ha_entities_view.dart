@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/home_assistant_api.dart';
 import '../../core/providers/home_assistant_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/brass_panel.dart';
 import '../../core/widgets/mechanical.dart';
@@ -1075,6 +1076,17 @@ class _HaHistory extends ConsumerWidget {
         ];
         if (numeric.length >= 2) {
           final t0 = numeric.first.when.millisecondsSinceEpoch.toDouble();
+          final values = [for (final p in numeric) double.parse(p.state)];
+          final lo = values.reduce((a, b) => a < b ? a : b);
+          final hi = values.reduce((a, b) => a > b ? a : b);
+          final pad = hi == lo ? 1.0 : (hi - lo) * .15;
+          final skinned = UiSkin.of(context)?.seriesChart(
+            context,
+            series: [SkinSeries(entity.name, context.brass.giltBright, values)],
+            minY: lo - pad,
+            maxY: hi + pad,
+          );
+          if (skinned != null) return SizedBox(height: 140, child: skinned);
           return SizedBox(
             height: 140,
             child: ScopeFrame(child: LineChart(

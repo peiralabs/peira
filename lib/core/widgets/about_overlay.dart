@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/skin/ui_skin.dart';
 import '../../screens/guide/guide_screen.dart';
 import '../theme/app_theme.dart';
 import '../theme/phosphor.dart';
@@ -126,7 +127,7 @@ Future<void> showAboutHomeLab(BuildContext context) {
                           child: Text(
                             'PEIRALABS.COM',
                             style: TextStyle(
-                              fontFamily: 'JetBrains Mono',
+                              fontFamily: monoFamily(context),
                               fontSize: 13,
                               color: brass.bronze,
                             ),

@@ -5,6 +5,7 @@ import '../../core/api/docker_api.dart';
 import '../../core/models/docker_container.dart';
 import '../../core/models/docker_image.dart';
 import '../../core/providers/docker_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_ornament.dart';
@@ -147,7 +148,7 @@ class _ContainerPanel extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: brass.smallCaps,
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: monoFamily(context),
                       fontSize: 12,
                     ),
                   ),
@@ -255,8 +256,8 @@ class _ContainerPanel extends ConsumerWidget {
               return SingleChildScrollView(
                 child: SelectableText(
                   logs.isEmpty ? 'No logs returned.' : logs,
-                  style: const TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                  style: TextStyle(
+                    fontFamily: monoFamily(context),
                     fontSize: 12,
                   ),
                 ),

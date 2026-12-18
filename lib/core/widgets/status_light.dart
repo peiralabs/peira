@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 import '../theme/mol_motion.dart';
 
@@ -97,6 +98,13 @@ class _StatusLightState extends State<StatusLight>
   @override
   Widget build(BuildContext context) {
     final kit = context.kit;
+    final skinned = UiSkin.of(context)?.statusLight(
+      context,
+      health: widget.health,
+      size: widget.size,
+      color: widget.color,
+    );
+    if (skinned != null) return skinned;
     if (kit != InstrumentKit.brass) return _kitLamp(context, kit);
     final brass = context.brass;
     final m = brass.brassStops;

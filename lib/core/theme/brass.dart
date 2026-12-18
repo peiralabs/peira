@@ -113,7 +113,7 @@ class SectionAccent {
 /// off the instance. The instances are canonical consts, so painters can use
 /// `identical(old.brass, brass)` as an exact repaint check.
 class Brass extends ThemeExtension<Brass> {
-  const Brass._({
+  const Brass.raw({
     required this.isDark,
     required this.seed,
     required this.bronze,
@@ -165,7 +165,7 @@ class Brass extends ThemeExtension<Brass> {
   });
 
   /// The original dark instrument — every value verbatim from the dark era.
-  static const dark = Brass._(
+  static const dark = Brass.raw(
     isDark: true,
     seed: Color(0xFFE0BD63),
     bronze: Color(0xFFE0BD63),
@@ -269,7 +269,7 @@ class Brass extends ThemeExtension<Brass> {
   /// section plate washes, and gauge arcs are shared with dark — the same
   /// instrument, lit instead of backlit. Contrast verified ≥4.5:1 for text
   /// roles and ≥3:1 for iconography on their actual surfaces.
-  static const light = Brass._(
+  static const light = Brass.raw(
     isDark: false,
     seed: Color(0xFF7D5F26),
     bronze: Color(0xFF7D5F26),
@@ -397,7 +397,7 @@ class Brass extends ThemeExtension<Brass> {
   // ---------------------------------------------------------------------------
 
   /// Graphite dark — brushed steel on near-black graphite.
-  static const graphiteDark = Brass._(
+  static const graphiteDark = Brass.raw(
     isDark: true,
     seed: Color(0xFF9FB1C2),
     bronze: Color(0xFF9FB1C2),
@@ -496,7 +496,7 @@ class Brass extends ThemeExtension<Brass> {
   );
 
   /// Graphite light — steel ink on cool paper.
-  static const graphiteLight = Brass._(
+  static const graphiteLight = Brass.raw(
     isDark: false,
     seed: Color(0xFF4A5A6A),
     bronze: Color(0xFF4A5A6A),
@@ -601,7 +601,7 @@ class Brass extends ThemeExtension<Brass> {
   // ---------------------------------------------------------------------------
 
   /// Terminal dark — green phosphor on black.
-  static const terminalDark = Brass._(
+  static const terminalDark = Brass.raw(
     isDark: true,
     displayFont: 'JetBrains Mono',
     bodyFont: 'JetBrains Mono',
@@ -702,7 +702,7 @@ class Brass extends ThemeExtension<Brass> {
   );
 
   /// Terminal light — dark-green ink on pale phosphor paper.
-  static const terminalLight = Brass._(
+  static const terminalLight = Brass.raw(
     isDark: false,
     displayFont: 'JetBrains Mono',
     bodyFont: 'JetBrains Mono',
@@ -804,7 +804,7 @@ class Brass extends ThemeExtension<Brass> {
 
   // ===== Nord (arctic blue) — grounded in the Nord palette. =====
   /// Nord dark — Polar Night fields, Frost accents.
-  static const nordDark = Brass._(
+  static const nordDark = Brass.raw(
     isDark: true,
     displayFont: null,
     bodyFont: null,
@@ -905,7 +905,7 @@ class Brass extends ThemeExtension<Brass> {
   );
 
   /// Nord light — Snow Storm fields, darkened Frost inks.
-  static const nordLight = Brass._(
+  static const nordLight = Brass.raw(
     isDark: false,
     displayFont: null,
     bodyFont: null,
@@ -1007,7 +1007,7 @@ class Brass extends ThemeExtension<Brass> {
 
   // ===== Ember (garnet / warm red). =====
   /// Ember dark — deep garnet fields, rose-gold ornament.
-  static const emberDark = Brass._(
+  static const emberDark = Brass.raw(
     isDark: true,
     displayFont: null,
     bodyFont: null,
@@ -1108,7 +1108,7 @@ class Brass extends ThemeExtension<Brass> {
   );
 
   /// Ember light — warm blush paper, garnet ink.
-  static const emberLight = Brass._(
+  static const emberLight = Brass.raw(
     isDark: false,
     displayFont: null,
     bodyFont: null,
@@ -1210,7 +1210,7 @@ class Brass extends ThemeExtension<Brass> {
 
   // ===== Obsidian (matte true-black OLED). =====
   /// Obsidian dark — pure-black fields, low-chroma steel ornament.
-  static const obsidianDark = Brass._(
+  static const obsidianDark = Brass.raw(
     isDark: true,
     displayFont: null,
     bodyFont: null,
@@ -1311,7 +1311,7 @@ class Brass extends ThemeExtension<Brass> {
   );
 
   /// Obsidian light — crisp high-key paper, charcoal ink.
-  static const obsidianLight = Brass._(
+  static const obsidianLight = Brass.raw(
     isDark: false,
     displayFont: null,
     bodyFont: null,
@@ -1413,7 +1413,7 @@ class Brass extends ThemeExtension<Brass> {
 
   // ===== Aqua (macOS) — Apple HIG system colors. =====
   /// Aqua dark — macOS dark surfaces, system blue.
-  static const aquaDark = Brass._(
+  static const aquaDark = Brass.raw(
     isDark: true,
     displayFont: null,
     bodyFont: null,
@@ -1514,7 +1514,7 @@ class Brass extends ThemeExtension<Brass> {
   );
 
   /// Aqua light — macOS light surfaces, system blue.
-  static const aquaLight = Brass._(
+  static const aquaLight = Brass.raw(
     isDark: false,
     displayFont: null,
     bodyFont: null,
@@ -1616,7 +1616,7 @@ class Brass extends ThemeExtension<Brass> {
 
   // ===== Catppuccin (Mocha / Latte) — the published Catppuccin palettes. =====
   /// Catppuccin Mocha (dark).
-  static const catppuccinDark = Brass._(
+  static const catppuccinDark = Brass.raw(
     isDark: true,
     displayFont: null,
     bodyFont: null,
@@ -1717,7 +1717,7 @@ class Brass extends ThemeExtension<Brass> {
   );
 
   /// Catppuccin Latte (light).
-  static const catppuccinLight = Brass._(
+  static const catppuccinLight = Brass.raw(
     isDark: false,
     displayFont: null,
     bodyFont: null,
@@ -2173,6 +2173,7 @@ class ThemePack {
     required this.label,
     required this.dark,
     required this.light,
+    this.kitId,
   });
 
   /// Stable key persisted in settings — never localise or rename once shipped.
@@ -2183,6 +2184,10 @@ class ThemePack {
 
   final Brass dark;
   final Brass light;
+
+  /// The [InstrumentKit] a registered family's leftover instruments use
+  /// (core families use their own [id]).
+  final String? kitId;
 
   Brass resolve(Brightness brightness) =>
       brightness == Brightness.dark ? dark : light;
@@ -2251,9 +2256,9 @@ class ThemePack {
     light: Brass.catppuccinLight,
   );
 
-  /// Registry order is the settings-picker order. [brass] is first and is the
-  /// canonical fallback for an unknown or missing stored id.
-  static const all = <ThemePack>[
+  /// The built-in families. [brass] is first and is the canonical fallback
+  /// for an unknown or missing stored id.
+  static const core = <ThemePack>[
     brass,
     graphite,
     terminal,
@@ -2263,6 +2268,16 @@ class ThemePack {
     aqua,
     catppuccin,
   ];
+
+  static final _registered = <ThemePack>[];
+
+  /// Adds a family at startup (after the built-in ones in the picker).
+  static void register(ThemePack pack) {
+    if (_registered.every((p) => p.id != pack.id)) _registered.add(pack);
+  }
+
+  /// Every family in settings-picker order: built-in, then registered.
+  static List<ThemePack> get all => [...core, ..._registered];
 
   /// The family for a stored [id], falling back to [brass].
   static ThemePack byId(String? id) =>

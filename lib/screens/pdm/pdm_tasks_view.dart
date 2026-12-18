@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/pdm_api.dart';
 import '../../core/providers/pdm_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_panel.dart';
@@ -149,7 +150,7 @@ class _PdmTaskTileState extends ConsumerState<_PdmTaskTile> {
                       horizontal: 8,
                       vertical: 3,
                     ),
-                    decoration: BoxDecoration(
+                    decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.tile, color: color.withValues(alpha: .5)) ?? BoxDecoration(
                       color: color.withValues(alpha: .12),
                       border: Border.all(color: color.withValues(alpha: .5)),
                       borderRadius: BorderRadius.circular(14),
@@ -232,7 +233,7 @@ class _PdmTaskTileState extends ConsumerState<_PdmTaskTile> {
               child: Container(
                 constraints: const BoxConstraints(maxHeight: 240),
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
+                decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.tile, color: brass.hairline) ?? BoxDecoration(
                   color: brass.recess,
                   border: Border.all(color: brass.hairline),
                   borderRadius: BorderRadius.circular(9),
@@ -253,7 +254,7 @@ class _PdmTaskTileState extends ConsumerState<_PdmTaskTile> {
                         child: SelectableText(
                           _log!.isEmpty ? '(empty log)' : _log!.join('\n'),
                           style: TextStyle(
-                            fontFamily: 'JetBrains Mono',
+                            fontFamily: monoFamily(context),
                             fontSize: 12,
                             height: 1.45,
                             color: brass.textBody,

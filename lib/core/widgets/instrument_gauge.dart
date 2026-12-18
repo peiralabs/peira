@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/sweep_providers.dart';
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 import '../theme/mol_motion.dart';
 import 'flip_readout.dart';
@@ -42,6 +43,14 @@ class InstrumentGauge extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final skinned = UiSkin.of(context)?.gauge(
+      context,
+      fraction: fraction,
+      color: color,
+      display: display,
+      size: size,
+    );
+    if (skinned != null) return skinned;
     final brass = context.brass;
     final epoch = ref.watch(sweepEpochProvider);
     final clamped = fraction.clamp(0.0, 1.0);

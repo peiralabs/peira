@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/skin/ui_skin.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/mol_motion.dart';
 import '../core/theme/phosphor.dart';
@@ -235,7 +236,7 @@ class _ChatBubble extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.only(bottom: 14),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(
+          decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.well, color: border) ?? BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             gradient: gradient,
             border: Border.all(color: border),
@@ -312,7 +313,7 @@ class _ThinkingBubbleState extends State<_ThinkingBubble>
       child: Container(
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
+        decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.well, color: widget.style.assistantBorder) ?? BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -364,7 +365,7 @@ class _InputBar extends StatelessWidget {
       children: [
         Expanded(
           child: Container(
-            decoration: BoxDecoration(
+            decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.well, color: style.inputBorder) ?? BoxDecoration(
               borderRadius: BorderRadius.circular(15),
               color: style.inputBg,
               border: Border.all(color: style.inputBorder),
@@ -407,20 +408,30 @@ class _InputBar extends StatelessWidget {
             child: Container(
               width: 42,
               height: 42,
-              decoration: BoxDecoration(
+              decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: themeColor(style.sendBorder, context.brass)) ?? BoxDecoration(
                 borderRadius: BorderRadius.circular(13),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [style.sendTop, style.sendBottom],
+                  // The send colours are authored for Brass; other families
+                  // take them through the family's palette.
+                  colors: [
+                    themeColor(style.sendTop, context.brass),
+                    themeColor(style.sendBottom, context.brass),
+                  ],
                 ),
-                border: Border.all(color: style.sendBorder),
+                border: Border.all(
+                  color: themeColor(style.sendBorder, context.brass),
+                ),
                 boxShadow: context.brass.cardShadow,
               ),
               child: Icon(
                 PhBold.paperPlaneTilt,
                 size: 18,
-                color: enabled ? style.sendIcon : style.sendIconDisabled,
+                color: themeColor(
+                  enabled ? style.sendIcon : style.sendIconDisabled,
+                  context.brass,
+                ),
               ),
             ),
           ),

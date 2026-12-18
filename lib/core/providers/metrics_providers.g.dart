@@ -138,7 +138,7 @@ final class ClusterMetricsProvider
   }
 }
 
-String _$clusterMetricsHash() => r'0510e915a9dab23fed624aa1d321b5ccfce32c5c';
+String _$clusterMetricsHash() => r'f21a53e16c3ccc6817f96961bd634f40f90dd7f1';
 
 @ProviderFor(metricsInsights)
 final metricsInsightsProvider = MetricsInsightsProvider._();
@@ -177,7 +177,7 @@ final class MetricsInsightsProvider
   }
 }
 
-String _$metricsInsightsHash() => r'cd2e32efbb97e316ce86b2fe6db5257c8bc3372d';
+String _$metricsInsightsHash() => r'96b010dfb7d24114a62956f311a1e7adcf52e35e';
 
 @ProviderFor(aiMetrics)
 final aiMetricsProvider = AiMetricsProvider._();

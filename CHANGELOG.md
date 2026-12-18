@@ -6,6 +6,43 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.2.0] — 2026-12-18
+
+### Added
+
+- **Claude Code in the Terminal tab.** Connect › Claude Code… asks for a
+  folder and runs your own installed `claude` command there, in Claude
+  Code's flicker-free fullscreen mode. Peira starts the program and nothing
+  else: it never sees or stores your Claude sign-in. If `claude` is not
+  installed, the tab says where to get it.
+- Theme families can register a `UiSkin` (`lib/core/skin/ui_skin.dart`) to
+  redraw the shared widgets, and add themselves from outside `brass.dart`
+  with `ThemePack.register()`. The built-in families draw exactly as before.
+
+### Changed
+
+- The terminal uses xterm2, a maintained fork of xterm.dart. It supports
+  synchronized output (DEC mode 2026), so full-screen programs that redraw
+  often, such as Claude Code, no longer flicker. Proxmox consoles use it
+  too.
+- The local shell starts as an interactive shell instead of a login shell,
+  as desktop terminals do, so the PATH from your shell's rc file (for bash,
+  `~/.bashrc`) applies. On Debian a login shell resets PATH, and unless
+  `~/.profile` sources `~/.bashrc`, tools installed under your home folder
+  could be missing.
+
+### Fixed
+
+- With several connection profiles watched by one Prometheus or Grafana,
+  a profile showed the other clusters' alerts and machines. Each profile
+  now remembers its nodes while it is active, and alerts, metric series
+  and insights leave out other profiles' nodes; machines no profile claims
+  (a NAS, a UPS) stay in every view. Open each profile once after updating
+  so it learns its nodes.
+- Open WebUI chat streams the answer, so a slow model behind a proxy that
+  drops an upstream sending no headers (Olla does after 30 s) no longer
+  ends in a 502 "Server Connection Error".
+
 ## [2.1.0] — 2026-10-29
 
 ### Added

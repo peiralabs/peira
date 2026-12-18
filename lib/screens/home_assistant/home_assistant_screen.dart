@@ -7,6 +7,7 @@ import '../../core/api/home_assistant_api.dart';
 import '../../core/navigation/app_tab.dart';
 import '../../core/providers/home_assistant_providers.dart';
 import '../../core/providers/settings_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_panel.dart';
@@ -266,8 +267,8 @@ class _HaServiceCallDialogState extends ConsumerState<HaServiceCallDialog> {
               TextField(
                 controller: _data,
                 maxLines: 8,
-                style: const TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                style: TextStyle(
+                  fontFamily: monoFamily(context),
                   fontSize: 12,
                 ),
                 decoration: const InputDecoration(
@@ -292,8 +293,8 @@ class _HaServiceCallDialogState extends ConsumerState<HaServiceCallDialog> {
                   color: brass.isDark ? Colors.black26 : Colors.black12,
                   child: SelectableText(
                     _result!,
-                    style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                    style: TextStyle(
+                      fontFamily: monoFamily(context),
                       fontSize: 12,
                     ),
                   ),
@@ -582,7 +583,7 @@ class _SystemViewState extends ConsumerState<_SystemView> {
   Widget build(BuildContext context) {
     final config = ref.watch(haConfigProvider);
     final brass = context.brass;
-    const mono = TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12);
+    final mono = TextStyle(fontFamily: monoFamily(context), fontSize: 12);
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
       children: [

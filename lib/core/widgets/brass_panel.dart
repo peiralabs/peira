@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 import 'mechanical.dart';
 
@@ -60,6 +61,14 @@ class _BrassPanelState extends State<BrassPanel> {
   Widget build(BuildContext context) {
     final brass = context.brass;
     final radius = BorderRadius.circular(widget.banner ? 16 : 14);
+    final skinned = UiSkin.of(context)?.panel(
+      context,
+      child: widget.child,
+      padding: widget.padding,
+      onTap: widget.onTap,
+      accent: widget.topRuleColor ?? widget.borderColor,
+    );
+    if (skinned != null) return skinned;
     final lifted = widget.hoverLift && _hover;
     // Panel dress, all from the active family: the banner variant deepens the
     // field; the lip and top rule read off the theme's metal.

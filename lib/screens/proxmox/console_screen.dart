@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:xterm/xterm.dart';
+import 'package:xterm2/xterm.dart';
 
 import '../../core/api/proxmox_api.dart';
 import '../../core/console/proxmox_term_socket.dart';
 import '../../core/providers/proxmox_providers.dart';
 import '../../core/providers/settings_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../terminal/terminal_screen.dart' show terminalThemeFor;
 
@@ -144,7 +145,7 @@ class _ConsoleScreenState extends ConsumerState<ConsoleScreen> {
                 child: Container(
                   // The console keeps its dark bezel slab in both modes, like
                   // the terminal viewport; only the drop shadow re-inks.
-                  decoration: BoxDecoration(
+                  decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.well, color: themeColor(const Color(0x578CAFE0), context.brass)) ?? BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
@@ -161,8 +162,8 @@ class _ConsoleScreenState extends ConsumerState<ConsoleScreen> {
                     // connects but keystrokes never reach the socket.
                     autofocus: true,
                     theme: terminalThemeFor(context),
-                    textStyle: const TerminalStyle(
-                      fontFamily: 'JetBrains Mono',
+                    textStyle: TerminalStyle(
+                      fontFamily: monoFamily(context),
                     ),
                     padding: const EdgeInsets.all(12),
                   ),

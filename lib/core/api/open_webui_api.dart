@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import 'media_dio.dart';
@@ -113,25 +115,31 @@ class OpenWebUiApi {
     bool webSearch = false,
     List<String> knowledgeIds = const [],
   }) async {
-    final d = (await _dio.post<Map<String, dynamic>>(
-      '/api/chat/completions',
-      data: {
-        'model': model,
-        'stream': false,
-        'messages': [
-          for (final m in messages) {'role': m.role, 'content': m.content},
-        ],
-        if (webSearch) 'features': {'web_search': true},
-        if (knowledgeIds.isNotEmpty)
-          'files': [
-            for (final id in knowledgeIds) {'type': 'collection', 'id': id},
-          ],
-      },
-    )).data;
-    final choice = ((d?['choices'] as List?)?.firstOrNull as Map?) ?? const {};
-    final content = '${(choice['message'] as Map?)?['content'] ?? ''}';
+    // Streamed, because a non-streamed answer sends no response headers until
+    // the model finishes, and Olla (in front of the Ollama nodes) drops an
+    // upstream that sends none within 30 s: a slow CPU model with web-search
+    // context came back as a 502 "Server Connection Error" (2026-10-28).
+    final raw =
+        (await _dio.post<String>(
+          '/api/chat/completions',
+          options: Options(responseType: ResponseType.plain),
+          data: {
+            'model': model,
+            'stream': true,
+            'messages': [
+              for (final m in messages) {'role': m.role, 'content': m.content},
+            ],
+            if (webSearch) 'features': {'web_search': true},
+            if (knowledgeIds.isNotEmpty)
+              'files': [
+                for (final id in knowledgeIds) {'type': 'collection', 'id': id},
+              ],
+          },
+        )).data ??
+        '';
+    final (content, rawSources) = _parseCompletion(raw);
     final sources = <({String title, String? url})>[];
-    for (final s in (d?['sources'] as List?) ?? const []) {
+    for (final s in rawSources) {
       if (s is! Map) continue;
       final metas = (s['metadata'] as List?) ?? const [];
       if (metas.isEmpty) {
@@ -153,6 +161,39 @@ class OpenWebUiApi {
       }
     }
     return OwAnswer(content, sources);
+  }
+
+  /// Joins an SSE completion's `delta` chunks and collects its `sources`
+  /// events. A plain JSON body (a server that ignored `stream`) parses too.
+  static (String, List<Object?>) _parseCompletion(String raw) {
+    final events = raw.trimLeft().startsWith('{')
+        ? [raw]
+        : [
+            for (final line in const LineSplitter().convert(raw))
+              if (line.startsWith('data:'))
+                if (line.substring(5).trim() case final p when p != '[DONE]') p,
+          ];
+    final text = StringBuffer();
+    final sources = <Object?>[];
+    for (final e in events) {
+      final Object? j;
+      try {
+        j = jsonDecode(e);
+      } on FormatException {
+        continue;
+      }
+      if (j is! Map) continue;
+      final err = j['error'] ?? j['detail'];
+      if (err != null) {
+        throw OpenWebUiException('${err is Map ? err['message'] ?? err : err}');
+      }
+      sources.addAll((j['sources'] as List?) ?? const []);
+      final choice = (j['choices'] as List?)?.firstOrNull;
+      if (choice is! Map) continue;
+      final part = (choice['delta'] ?? choice['message']) as Map?;
+      if (part?['content'] case final String c) text.write(c);
+    }
+    return (text.toString(), sources);
   }
 
   Future<List<OwChatSummary>> chats({int page = 1}) async => [
@@ -317,4 +358,11 @@ class OpenWebUiApi {
           v > 1e15 ? v ~/ 1000000 : (v * 1000).toInt(),
         )
       : null;
+}
+
+class OpenWebUiException implements Exception {
+  const OpenWebUiException(this.message);
+  final String message;
+  @override
+  String toString() => message;
 }

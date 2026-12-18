@@ -86,4 +86,4 @@ final class ActiveAlertsProvider
   }
 }
 
-String _$activeAlertsHash() => r'd7ab1378f4616ec201dae8ed3d2a0ad989e42d32';
+String _$activeAlertsHash() => r'd7800fcca910904a6296ae015586ab7c83d823d5';

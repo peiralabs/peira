@@ -9,6 +9,7 @@ import '../../core/models/proxmox_node.dart';
 import '../../core/models/proxmox_vm.dart';
 import '../../core/providers/cluster_history_providers.dart';
 import '../../core/providers/proxmox_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_ornament.dart';
@@ -318,7 +319,7 @@ class _StatChip extends StatelessWidget {
     final palette = _Palette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.tile, color: brass.hairline) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(11),
         border: Border.all(color: brass.hairline),
         color: palette.statChipBg,
@@ -664,7 +665,7 @@ class _GuestsPill extends StatelessWidget {
     final palette = _Palette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: palette.guestsPillBorder) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: palette.guestsPillBorder),
         color: palette.guestsPillBg,
@@ -745,7 +746,7 @@ class _TypePill extends StatelessWidget {
     final palette = _Palette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: vm ? palette.vmPillBorder : palette.ctPillBorder) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: vm ? palette.vmPillBorder : palette.ctPillBorder,
@@ -806,7 +807,7 @@ class _GuestRowState extends State<_GuestRow> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(
+          decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.tile, color: w.selected ? palette.rowSelectedRing : Colors.transparent) ?? BoxDecoration(
             borderRadius: BorderRadius.circular(11),
             color: _hover || w.selected ? palette.rowHover : Colors.transparent,
             border: Border.all(

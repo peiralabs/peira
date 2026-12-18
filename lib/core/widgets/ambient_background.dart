@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 
 /// App-wide backdrop: the instrument "desk" — the active theme's field lit
@@ -20,6 +21,8 @@ class AmbientBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(context)?.background(context, child);
+    if (skinned != null) return skinned;
     return CustomPaint(
       painter: _DeskPainter(brass: context.brass, accent: accent),
       child: child,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/tailscale_cli.dart';
 import '../../core/models/tailscale_status.dart';
 import '../../core/providers/tailscale_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_icon_badge.dart';
@@ -118,7 +119,7 @@ class _StatePill extends StatelessWidget {
     final dotJewel = running ? Brass.emerald : Brass.ruby;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: running ? themeColor(const Color(0x8C7BB26A), context.brass) : themeColor(const Color(0x8CC8564A), context.brass)) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -223,7 +224,9 @@ class _DeviceRowState extends State<_DeviceRow> {
               Matrix4.translationValues(!isSelf && _hover ? 4 : 0, 0, 0),
           padding: EdgeInsets.symmetric(
               horizontal: 15, vertical: isSelf ? 13 : 9),
-          decoration: BoxDecoration(
+          decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.tile, color: isSelf || _hover
+                  ? palette.cardBorderHover
+                  : palette.cardBorderRest) ?? BoxDecoration(
             borderRadius: BorderRadius.circular(13),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -273,7 +276,7 @@ class _DeviceRowState extends State<_DeviceRow> {
                         meta,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontFamily: 'JetBrains Mono',
+                          fontFamily: monoFamily(context),
                           fontSize: 13,
                           color: palette.meta,
                         ),

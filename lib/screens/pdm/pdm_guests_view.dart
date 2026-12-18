@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/pdm_api.dart';
 import '../../core/providers/pdm_jobs.dart';
 import '../../core/providers/pdm_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_panel.dart';
@@ -405,7 +406,7 @@ class _Badge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-    decoration: BoxDecoration(
+    decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.tile, color: context.brass.hairline) ?? BoxDecoration(
       border: Border.all(color: context.brass.hairline),
       borderRadius: BorderRadius.circular(5),
       color: context.brass.recess,

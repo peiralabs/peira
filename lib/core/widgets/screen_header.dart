@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 import 'brass_icon_badge.dart';
 
@@ -41,6 +42,15 @@ class ScreenHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brass = context.brass;
+    final skinned = UiSkin.of(context)?.screenHeader(
+      context,
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      subtitleColor: subtitleColor,
+      trailing: trailing,
+    );
+    if (skinned != null) return skinned;
     return Row(
       children: [
         BrassIconBadge(icon: icon, field: badgeField, iconColor: iconColor),

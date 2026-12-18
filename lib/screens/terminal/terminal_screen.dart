@@ -4,11 +4,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_pty/flutter_pty.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:xterm/xterm.dart';
+import 'package:xterm2/xterm.dart';
 
 import '../../core/providers/navigation_providers.dart';
 import '../../core/providers/settings_providers.dart';
 import '../../core/providers/terminal_providers.dart';
+import '../../core/skin/ui_skin.dart';
+import '../../core/terminal/claude_session.dart';
 import '../../core/terminal/ssh_target.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
@@ -90,6 +92,15 @@ TerminalTheme _ansi({
 /// macOS system colours, Graphite a muted neutral set. Always a dark,
 /// self-luminous screen, in light mode too.
 TerminalTheme terminalThemeFor(BuildContext context) {
+  final skinned = UiSkin.of(context)?.terminalColors(context);
+  if (skinned != null) {
+    return _ansi(
+      bg: skinned.background,
+      fg: skinned.foreground,
+      cursor: skinned.cursor,
+      c: skinned.ansi,
+    );
+  }
   switch (context.kit) {
     case InstrumentKit.brass:
       return molTerminalTheme;
@@ -275,8 +286,9 @@ class _Chrome {
 }
 
 /// One terminal session (a tab) — its own [Terminal] + [Pty]. A local session
-/// runs the login shell; an SSH session runs `ssh <args>` (a cluster node, a
-/// container via `pct enter`, or a saved device).
+/// runs the user's shell; an SSH session runs `ssh <args>` (a cluster node, a
+/// container via `pct enter`, or a saved device); a Claude session runs Claude
+/// Code in a chosen folder.
 class _Session {
   _Session({
     required this.label,
@@ -284,6 +296,9 @@ class _Session {
     required this.args,
     required this.jewel,
     this.ssh = false,
+    this.claude = false,
+    this.cwd,
+    this.environment,
   });
 
   final String label;
@@ -291,6 +306,13 @@ class _Session {
   final List<String> args;
   final Jewel jewel;
   final bool ssh;
+  final bool claude;
+
+  /// Working directory; null means the user's home.
+  final String? cwd;
+
+  /// Extra environment on top of flutter_pty's base; null adds nothing.
+  final Map<String, String>? environment;
 
   final Terminal terminal = Terminal(maxLines: 10000);
   Pty? pty;
@@ -301,7 +323,7 @@ class _Session {
   String get title => ssh ? '$exec ${args.join(' ')}' : label;
 }
 
-/// Embedded multi-session terminal: a local login shell plus SSH tabs that
+/// Embedded multi-session terminal: a local shell plus SSH tabs that
 /// auto-connect to the cluster's nodes and running containers (addresses pulled
 /// live from Proxmox) and to saved devices. The `+` menu opens more; "Add
 /// device…" saves a new target for next time. Desktop only.
@@ -320,6 +342,14 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
   static final String _user = Platform.environment['USER'] ?? 'user';
   static final String _host = Platform.localHostname;
 
+  /// The local shell runs interactive, not as a login shell, the way GNOME
+  /// Terminal starts one, so the user's rc file sets PATH as in their own
+  /// terminal. A login shell lost it on a Debian 13 desktop (checked
+  /// 2026-12-18): /etc/profile resets PATH for login shells, and a bash login
+  /// shell reads ~/.profile, which there did not source ~/.bashrc, so tools
+  /// under the home folder (claude, flutter, a newer node) were missing.
+  static const _localShellArgs = ['-i'];
+
   final List<_Session> _sessions = [];
   int _active = 0;
   bool _fatal = false;
@@ -327,11 +357,11 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
   @override
   void initState() {
     super.initState();
-    // The local login shell is always the first tab.
+    // The local shell is always the first tab.
     _sessions.add(_Session(
       label: '$_user@$_host',
       exec: _shell,
-      args: const ['-l'],
+      args: _localShellArgs,
       jewel: Brass.emerald,
     ));
   }
@@ -351,7 +381,8 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
       final pty = Pty.start(
         s.exec,
         arguments: s.args,
-        workingDirectory: Platform.environment['HOME'],
+        workingDirectory: s.cwd ?? Platform.environment['HOME'],
+        environment: s.environment,
         columns: s.terminal.viewWidth,
         rows: s.terminal.viewHeight,
       );
@@ -360,6 +391,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
           .transform(const Utf8Decoder(allowMalformed: true))
           .listen(s.terminal.write);
       pty.exitCode.then((code) {
+        if (s.claude && code == claudeNotFoundExit) {
+          s.terminal.write('\r\n[claude was not found on the shell\'s '
+              'PATH — install Claude Code: https://code.claude.com/docs]\r\n');
+        }
         s.terminal.write('\r\n[session ended — code $code]\r\n');
         s.exited = true;
         s.pty = null;
@@ -397,8 +432,38 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
       _sessions.add(_Session(
         label: '$_user@$_host',
         exec: _shell,
-        args: const ['-l'],
+        args: _localShellArgs,
         jewel: Brass.emerald,
+      ));
+      _active = _sessions.length - 1;
+    });
+  }
+
+  /// The folder the last Claude session started in, offered again next time
+  /// (for this run of the app).
+  static String? _lastClaudeFolder;
+
+  /// Asks for a folder, then opens Claude Code there in a new tab.
+  Future<void> _openClaude() async {
+    final home = Platform.environment['HOME'];
+    final folder = await showDialog<String>(
+      context: context,
+      builder: (context) => _ClaudeFolderDialog(
+        initial: _lastClaudeFolder ?? defaultClaudeFolder(home),
+        home: home,
+      ),
+    );
+    if (folder == null || !mounted) return;
+    _lastClaudeFolder = folder;
+    setState(() {
+      _sessions.add(_Session(
+        label: 'claude · ${folder.split('/').where((p) => p.isNotEmpty).lastOrNull ?? '/'}',
+        exec: _shell,
+        args: claudeLaunchArgs,
+        jewel: Brass.topaz,
+        claude: true,
+        cwd: folder,
+        environment: claudeSessionEnvironment(Platform.environment),
       ));
       _active = _sessions.length - 1;
     });
@@ -552,6 +617,7 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
               onClose: _closeSession,
               onOpenTarget: _openTarget,
               onOpenLocal: _openLocalShell,
+              onOpenClaude: _openClaude,
               onAddDevice: _addDevice,
             ),
             const SizedBox(height: 14),
@@ -580,8 +646,10 @@ class _TerminalScreenState extends ConsumerState<TerminalScreen> {
                                 : TerminalView(
                                     s.terminal,
                                     theme: terminalThemeFor(context),
-                                    textStyle: const TerminalStyle(
-                                      fontFamily: 'JetBrains Mono',
+                                    textStyle: TerminalStyle(
+                                      fontFamily:
+                                          UiSkin.of(context)?.terminalFont ??
+                                          'JetBrains Mono',
                                     ),
                                     padding: const EdgeInsets.all(12),
                                   ),
@@ -607,6 +675,7 @@ class _SessionTabs extends StatelessWidget {
     required this.onClose,
     required this.onOpenTarget,
     required this.onOpenLocal,
+    required this.onOpenClaude,
     required this.onAddDevice,
   });
 
@@ -617,6 +686,7 @@ class _SessionTabs extends StatelessWidget {
   final ValueChanged<int> onClose;
   final ValueChanged<SshTarget> onOpenTarget;
   final VoidCallback onOpenLocal;
+  final VoidCallback onOpenClaude;
   final VoidCallback onAddDevice;
 
   @override
@@ -643,6 +713,7 @@ class _SessionTabs extends StatelessWidget {
             targets: targets,
             onOpenTarget: onOpenTarget,
             onOpenLocal: onOpenLocal,
+            onOpenClaude: onOpenClaude,
             onAddDevice: onAddDevice,
           ),
         ],
@@ -666,6 +737,15 @@ class _Tab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(context)?.closableTab(
+      context,
+      label: session.label,
+      selected: selected,
+      live: !session.exited,
+      onTap: onTap,
+      onClose: onClose,
+    );
+    if (skinned != null) return skinned;
     final chrome = _Chrome.of(context);
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -673,7 +753,7 @@ class _Tab extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.only(left: 11, right: 6),
-          decoration: BoxDecoration(
+          decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: selected ? chrome.tabSelectedBorder : chrome.tabIdleBorder) ?? BoxDecoration(
             borderRadius: BorderRadius.circular(9),
             color: selected ? chrome.tabSelectedBg : chrome.tabIdleBg,
             border: Border.all(
@@ -699,7 +779,7 @@ class _Tab extends StatelessWidget {
               Text(
                 session.label,
                 style: TextStyle(
-                  fontFamily: 'JetBrains Mono',
+                  fontFamily: monoFamily(context),
                   fontSize: 12.5,
                   color:
                       selected ? chrome.tabSelectedText : chrome.tabIdleText,
@@ -725,18 +805,20 @@ class _Tab extends StatelessWidget {
 }
 
 /// The gilt `+` connect menu, grouped Nodes / Containers / Saved plus a local
-/// shell and "Add device…".
+/// shell, Claude Code and "Add device…".
 class _AddMenu extends StatelessWidget {
   const _AddMenu({
     required this.targets,
     required this.onOpenTarget,
     required this.onOpenLocal,
+    required this.onOpenClaude,
     required this.onAddDevice,
   });
 
   final List<SshTarget> targets;
   final ValueChanged<SshTarget> onOpenTarget;
   final VoidCallback onOpenLocal;
+  final VoidCallback onOpenClaude;
   final VoidCallback onAddDevice;
 
   @override
@@ -747,6 +829,7 @@ class _AddMenu extends StatelessWidget {
       position: PopupMenuPosition.under,
       onSelected: (v) {
         if (v == 'local') return onOpenLocal();
+        if (v == 'claude') return onOpenClaude();
         if (v == 'add') return onAddDevice();
         final i = int.tryParse(v);
         if (i != null && i >= 0 && i < targets.length) onOpenTarget(targets[i]);
@@ -760,6 +843,15 @@ class _AddMenu extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               leading: Icon(Ph.terminalWindow, size: 18),
               title: Text('Local shell'),
+            ),
+          ),
+          const PopupMenuItem(
+            value: 'claude',
+            child: ListTile(
+              dense: true,
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(Ph.robot, size: 18),
+              title: Text('Claude Code…'),
             ),
           ),
         ];
@@ -809,10 +901,12 @@ class _AddMenu extends StatelessWidget {
         ));
         return items;
       },
-      child: Container(
+      child:
+          UiSkin.of(context)?.menuButtonFace(context, label: 'Connect') ??
+          Container(
         height: 34,
         padding: const EdgeInsets.symmetric(horizontal: 13),
-        decoration: BoxDecoration(
+        decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.well, color: chrome.connectBorder) ?? BoxDecoration(
           borderRadius: BorderRadius.circular(9),
           gradient: LinearGradient(
             colors: [chrome.connectBg1, chrome.connectBg2],
@@ -826,7 +920,7 @@ class _AddMenu extends StatelessWidget {
             Text(
               'Connect',
               style: TextStyle(
-                fontFamily: 'JetBrains Mono',
+                fontFamily: monoFamily(context),
                 fontSize: 12.5,
                 color: chrome.connectFg,
               ),
@@ -834,6 +928,110 @@ class _AddMenu extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Picks the folder a Claude Code session starts in: a path field (with `~`)
+/// plus one-tap chips for the subfolders of the default root. Pops the
+/// absolute path of an existing directory, or null on cancel.
+class _ClaudeFolderDialog extends StatefulWidget {
+  const _ClaudeFolderDialog({required this.initial, required this.home});
+
+  final String initial;
+  final String? home;
+
+  @override
+  State<_ClaudeFolderDialog> createState() => _ClaudeFolderDialogState();
+}
+
+class _ClaudeFolderDialogState extends State<_ClaudeFolderDialog> {
+  late final TextEditingController _path =
+      TextEditingController(text: _tilde(widget.initial));
+  late final List<String> _suggestions =
+      claudeFolderSuggestions(defaultClaudeFolder(widget.home));
+  String? _error;
+
+  String _tilde(String p) {
+    final h = widget.home;
+    if (h == null) return p;
+    if (p == h) return '~';
+    return p.startsWith('$h/') ? '~${p.substring(h.length)}' : p;
+  }
+
+  @override
+  void dispose() {
+    _path.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final p = expandHome(_path.text, widget.home);
+    if (p == null || !Directory(p).existsSync()) {
+      setState(() => _error = 'No such folder');
+      return;
+    }
+    Navigator.of(context).pop(Directory(p).absolute.path);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Start Claude Code'),
+      content: SizedBox(
+        width: 460,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _path,
+              autofocus: true,
+              style: TextStyle(fontFamily: monoFamily(context)),
+              decoration: InputDecoration(
+                labelText: 'Folder',
+                errorText: _error,
+              ),
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+              onSubmitted: (_) => _submit(),
+            ),
+            if (_suggestions.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 180),
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (final s in _suggestions)
+                        ActionChip(
+                          label: Text(s.split('/').last),
+                          onPressed: () => setState(() {
+                            _path.text = _tilde(s);
+                            _error = null;
+                          }),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Start'),
+        ),
+      ],
     );
   }
 }
@@ -897,12 +1095,23 @@ class _TerminalPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(context)?.terminalFrame(
+      context,
+      title: title,
+      actions: {
+        'Reconnect': onReconnect,
+        'Clear': onClear,
+        'Close': onClose,
+      },
+      child: child,
+    );
+    if (skinned != null) return skinned;
     // The monitor housing: dark turned metal, screwed at the corners, with
     // the screen set into it.
     final m = context.brass.brassStops;
     return Container(
       padding: const EdgeInsets.all(9),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.well, color: m[3].withValues(alpha: 0.5)) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -933,7 +1142,7 @@ class _TerminalPanel extends StatelessWidget {
     final bg = terminalThemeFor(context).background;
     final titleInk = themeColor(const Color(0xFF7F93B0), b);
     return Container(
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.well, color: themeColor(const Color(0x578CAFE0), b)) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -972,7 +1181,7 @@ class _TerminalPanel extends StatelessWidget {
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: monoFamily(context),
                       fontSize: 12.5,
                       color: titleInk,
                     ),

@@ -5,6 +5,7 @@ import '../../core/build_config.dart';
 import '../../core/models/app_settings.dart';
 import '../../core/providers/settings_providers.dart';
 import '../../core/settings/settings_seed.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/update/update_check.dart';
@@ -438,6 +439,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         }
                       },
                     ),
+                    // A family with a single palette ignores this setting.
+                    if (identical(
+                      ThemePack.byId(_themeId).light,
+                      ThemePack.byId(_themeId).dark,
+                    )) ...[
+                      const SizedBox(width: 14),
+                      Flexible(
+                        child: Text(
+                          '${ThemePack.byId(_themeId).label} has one palette, '
+                          'so it ignores this setting.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onSurfaceVariant,
+                              ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -870,7 +890,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           child: TextField(
             controller: input,
             maxLines: 14,
-            style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12),
+            style: TextStyle(fontFamily: monoFamily(context), fontSize: 12),
             decoration: const InputDecoration(
               hintText: '{ "proxmox_url": "https://…", … }',
               border: OutlineInputBorder(),
