@@ -8,6 +8,7 @@ import '../../core/api/prometheus_api.dart';
 import '../../core/api/twin_api.dart';
 import '../../core/build_config.dart';
 import '../../core/providers/metrics_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/mol_motion.dart';
 import '../../core/theme/phosphor.dart';
@@ -350,7 +351,7 @@ class _RangeChip extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-          decoration: BoxDecoration(
+          decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: selected ? pal.chipSelectedBorder : brass.hairline) ?? BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             color: selected ? pal.chipSelectedBg : Colors.transparent,
             border: Border.all(
@@ -551,7 +552,8 @@ class _MetricPanel extends StatelessWidget {
           ],
           const SizedBox(height: MolSpace.md),
           SizedBox(
-            height: 150,
+            height:
+                UiSkin.of(context)?.seriesChartHeight(series.length) ?? 150,
             child: series.isEmpty
                 ? Center(
                     child: Text(
@@ -559,7 +561,23 @@ class _MetricPanel extends StatelessWidget {
                       style: TextStyle(color: brass.textMuted),
                     ),
                   )
-                : ScopeFrame(child: LineChart(
+                : UiSkin.of(context)?.seriesChart(
+                        context,
+                        series: [
+                          for (var i = 0; i < series.length; i++)
+                            SkinSeries(
+                              series[i].label,
+                              _colorFor(brass, i),
+                              [for (final p in series[i].points) p.$2],
+                            ),
+                        ],
+                        minY: yMin,
+                        maxY: yMax,
+                        warnAt: warnAt,
+                        critAt: critAt,
+                        format: format,
+                      ) ??
+                    ScopeFrame(child: LineChart(
                     LineChartData(
                       minY: yMin,
                       maxY: yMax,
@@ -702,6 +720,8 @@ class _MetricPanel extends StatelessWidget {
                     duration: Duration.zero,
                   )),
           ),
+          // A skin whose chart labels every series needs no legend.
+          if (!(UiSkin.of(context)?.chartLabelsSeries ?? false)) ...[
           const SizedBox(height: MolSpace.sm),
           Wrap(
             spacing: MolSpace.md,
@@ -728,6 +748,7 @@ class _MetricPanel extends StatelessWidget {
                 ),
             ],
           ),
+          ],
         ],
       ),
     );
@@ -2130,7 +2151,9 @@ class _MetricsPalette {
     // Chart inks are the family's own, not carried over from Brass: the
     // nearest-token transfer lands every family on the same green / blue /
     // amber / red status hues.
-    final inks = ChartInks.of(InstrumentKit.of(b), b.isDark)!;
+    final inks =
+        UiSkin.forBrass(b)?.chartInks(b) ??
+        ChartInks.of(InstrumentKit.of(b), b.isDark)!;
     return _themed.putIfAbsent(
       b,
       () => _MetricsPalette(

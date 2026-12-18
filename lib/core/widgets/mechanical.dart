@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 import '../theme/mol_motion.dart';
 import 'kit_parts.dart';
@@ -164,7 +165,13 @@ class TraceWindow extends StatelessWidget {
   final double radius;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) =>
+      UiSkin.of(
+        context,
+      )?.trace(context, data: data, color: color, maxValue: maxValue) ??
+      _stock(context);
+
+  Widget _stock(BuildContext context) => CustomPaint(
     painter: _TracePainter(
       context.kit,
       context.brass,
@@ -754,6 +761,10 @@ class ScopeFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(
+      context,
+    )?.scopeFrame(context, child: child, padding: padding);
+    if (skinned != null) return skinned;
     final b = context.brass;
     final style = b.isDark ? TraceStyle.scope : TraceStyle.paper;
     final tint = color ?? b.sparkGreen;
@@ -1064,6 +1075,10 @@ class BrassToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(
+      context,
+    )?.toggle(context, value: value, onChanged: onChanged);
+    if (skinned != null) return skinned;
     if (context.kit != InstrumentKit.brass) {
       return KitToggle(value: value, onChanged: onChanged);
     }
@@ -1271,7 +1286,18 @@ class BrassSwitchTile extends StatelessWidget {
   final EdgeInsetsGeometry? contentPadding;
 
   @override
-  Widget build(BuildContext context) => ListTile(
+  Widget build(BuildContext context) =>
+      UiSkin.of(context)?.switchTile(
+        context,
+        value: value,
+        onChanged: onChanged,
+        title: title,
+        subtitle: subtitle,
+        contentPadding: contentPadding,
+      ) ??
+      _stock(context);
+
+  Widget _stock(BuildContext context) => ListTile(
     title: title,
     subtitle: subtitle,
     contentPadding: contentPadding,

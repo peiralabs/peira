@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/pbs_api.dart';
 import '../../core/providers/pbs_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_panel.dart';
@@ -140,8 +141,8 @@ class _TaskTileState extends ConsumerState<_TaskTile> {
                   : SingleChildScrollView(
                       child: SelectableText(
                         _log!.isEmpty ? '(empty log)' : _log!.join('\n'),
-                        style: const TextStyle(
-                          fontFamily: 'JetBrains Mono',
+                        style: TextStyle(
+                          fontFamily: monoFamily(context),
                           fontSize: 12,
                         ),
                       ),

@@ -6,6 +6,7 @@ import '../../core/api/wikijs_api.dart';
 import '../../core/build_config.dart';
 import '../../core/providers/settings_providers.dart';
 import '../../core/providers/wikijs_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_panel.dart';
@@ -379,7 +380,7 @@ class _PageReader extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(28, 18, 28, 40),
           styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
             a: TextStyle(color: brass.giltBright),
-            code: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 13),
+            code: TextStyle(fontFamily: monoFamily(context), fontSize: 13),
             blockquoteDecoration: BoxDecoration(
               border: Border(
                 left: BorderSide(color: brass.giltBright, width: 3),
@@ -539,8 +540,8 @@ class _History extends ConsumerWidget {
           child: SingleChildScrollView(
             child: SelectableText(
               text,
-              style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+              style: TextStyle(
+                fontFamily: monoFamily(context),
                 fontSize: 12,
               ),
             ),
@@ -782,8 +783,8 @@ class _EditorState extends ConsumerState<_Editor> {
                     expands: true,
                     maxLines: null,
                     textAlignVertical: TextAlignVertical.top,
-                    style: const TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                    style: TextStyle(
+                      fontFamily: monoFamily(context),
                       fontSize: 13,
                     ),
                     decoration: const InputDecoration(

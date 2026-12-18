@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 import 'brass_panel.dart';
 import 'mechanical.dart';
@@ -35,6 +36,17 @@ class ChartCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(context)?.chartCard(
+      context,
+      title: title,
+      samples: samples,
+      maxY:
+          maxY ??
+          (samples.isEmpty
+              ? 100
+              : samples.reduce((a, b) => a > b ? a : b) * 1.2),
+    );
+    if (skinned != null) return skinned;
     final brass = context.brass;
     return BrassPanel(
       padding: EdgeInsets.zero,

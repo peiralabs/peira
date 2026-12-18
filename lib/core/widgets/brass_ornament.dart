@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../build_config.dart';
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 
 /// Small shared brass ornaments used across the shell: gem diamonds, rivet
@@ -129,6 +130,8 @@ class GiltRule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(context)?.rule(context, width: width);
+    if (skinned != null) return skinned;
     // The rule is simply the theme's deep gilt fading to transparent.
     final g = context.brass.giltDeep;
     final colors = reverse
@@ -332,6 +335,8 @@ class SectionDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(context)?.rule(context, color: color);
+    if (skinned != null) return skinned;
     final pal = _Palette.of(context);
     final (base, hot) = switch (_variant) {
       _DividerVariant.gilt => (pal.dividerGilt, pal.dividerGiltFlare),
@@ -366,6 +371,10 @@ class BrassSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final brass = context.brass;
     final pal = _Palette.of(context);
+    final skinned = UiSkin.of(
+      context,
+    )?.sectionHeader(context, title: title, trailing: trailing);
+    if (skinned != null) return skinned;
     return Row(
       children: [
         const GemDiamond(jewel: Brass.topaz, size: 8),

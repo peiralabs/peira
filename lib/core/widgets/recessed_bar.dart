@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../skin/ui_skin.dart';
 import '../theme/app_theme.dart';
 import '../theme/mol_motion.dart';
 import 'kit_parts.dart';
@@ -31,6 +32,13 @@ class RecessedBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final skinned = UiSkin.of(context)?.meter(
+      context,
+      fraction: fraction,
+      color: gradient.isEmpty ? const Color(0xFF888888) : gradient.last,
+      height: height,
+    );
+    if (skinned != null) return skinned;
     if (context.kit != InstrumentKit.brass) {
       return KitMeter(fraction: fraction, colors: gradient, height: height);
     }

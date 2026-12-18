@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/pdm_api.dart';
 import '../../core/providers/pdm_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_panel.dart';
@@ -253,7 +254,7 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-    decoration: BoxDecoration(
+    decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: color.withValues(alpha: .5)) ?? BoxDecoration(
       color: color.withValues(alpha: .12),
       border: Border.all(color: color.withValues(alpha: .5)),
       borderRadius: BorderRadius.circular(20),

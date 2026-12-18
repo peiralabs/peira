@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../api/prometheus_api.dart';
 import '../api/twin_api.dart';
+import 'cluster_scope_providers.dart';
 import 'refresh.dart';
 import 'settings_providers.dart';
 
@@ -75,6 +76,8 @@ const _netQ =
 
 @riverpod
 Future<ClusterMetrics> clusterMetrics(Ref ref) async {
+  // Another saved cluster's nodes are out of scope (shared Prometheus).
+  final foreign = ref.watch(foreignClusterNodesProvider).value ?? const {};
   final api = await ref.watch(prometheusApiProvider.future);
   final range = ref.watch(selectedMetricsRangeProvider).duration;
   autoRefresh(ref);
@@ -86,12 +89,16 @@ Future<ClusterMetrics> clusterMetrics(Ref ref) async {
     api.rangeQuery(_netQ, range: range, relabel: names),
     api.rangeQuery(_tempQ, range: range, relabel: names),
   ]);
+  List<MetricSeries> scoped(List<MetricSeries> s) => [
+    for (final x in s)
+      if (!foreign.contains(x.label)) x,
+  ];
   return ClusterMetrics(
-    cpu: panels[0],
-    memory: panels[1],
-    disk: panels[2],
-    network: panels[3],
-    temps: panels[4],
+    cpu: scoped(panels[0]),
+    memory: scoped(panels[1]),
+    disk: scoped(panels[2]),
+    network: scoped(panels[3]),
+    temps: scoped(panels[4]),
   );
 }
 
@@ -147,6 +154,7 @@ const _tempQ = 'max by(instance)(node_hwmon_temp_celsius)';
 
 @riverpod
 Future<MetricsInsights> metricsInsights(Ref ref) async {
+  final foreign = ref.watch(foreignClusterNodesProvider).value ?? const {};
   final api = await ref.watch(prometheusApiProvider.future);
   autoRefresh(ref);
   final names = await api.nodeNames();
@@ -157,15 +165,22 @@ Future<MetricsInsights> metricsInsights(Ref ref) async {
     api.instantQuery(_guestMemQ),
   ]);
 
-  final up = results[0];
+  bool inScope(Map<String, dynamic> m) =>
+      !foreign.contains(names['${m['instance']}'] ?? '${m['instance']}');
+  final up = [
+    for (final r in results[0])
+      if (inScope(r.$1)) r,
+  ];
   final runway = {
     for (final (m, v) in results[1])
-      names['${m['instance']}'] ?? '${m['instance']}': v / 86400,
+      if (inScope(m))
+        names['${m['instance']}'] ?? '${m['instance']}': v / 86400,
   };
 
   final memById = {for (final (m, v) in results[3]) '${m['id']}': v * 100};
   final guests = [
     for (final (m, v) in results[2])
+      if (!foreign.contains('${m['node'] ?? ''}'))
       GuestLoad(
         id: '${m['id']}',
         name: '${m['name'] ?? m['id']}',

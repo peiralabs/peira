@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -88,8 +89,18 @@ Future<bool> _act(
 /// Open WebUI puts its reason in the response's `detail`; show it rather
 /// than the bare status.
 String _owError(Object e) {
+  if (e is OpenWebUiException) return e.message;
   if (e is DioException) {
-    final data = e.response?.data;
+    // Completions are fetched as plain text (they stream), so an error
+    // body arrives as a JSON string, not a decoded map.
+    var data = e.response?.data;
+    if (data is String) {
+      try {
+        data = jsonDecode(data);
+      } on FormatException {
+        // Not JSON; fall through to the generic description.
+      }
+    }
     final detail = data is Map ? data['detail'] : null;
     if (detail is String && detail.isNotEmpty) return detail;
     if (e.type == DioExceptionType.receiveTimeout) {

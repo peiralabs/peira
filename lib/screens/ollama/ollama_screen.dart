@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/ollama_api.dart';
 import '../../core/providers/ollama_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_icon_badge.dart';
@@ -160,7 +161,7 @@ class _ReachabilityPill extends StatelessWidget {
             : Health.offline;
     final pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: failed ? pal.pillBorderFail : pal.pillBorderUp) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: failed ? pal.pillBorderFail : pal.pillBorderUp,
@@ -210,7 +211,7 @@ class _PullButton extends StatelessWidget {
         onTap: onPressed,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
-          decoration: BoxDecoration(
+          decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.tile, color: themeColor(const Color(0x80E09678), context.brass)) ?? BoxDecoration(
             borderRadius: BorderRadius.circular(11),
             gradient: pal.pullBtnFill,
             border: Border.all(color: themeColor(const Color(0x80E09678), context.brass)),
@@ -265,7 +266,7 @@ class _ErrorView extends StatelessWidget {
               unreachable.endpoint,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontFamily: 'JetBrains Mono',
+                fontFamily: monoFamily(context),
                 fontSize: 12,
                 color: context.brass.textMuted,
               ),
@@ -362,7 +363,7 @@ class _StatusPill extends StatelessWidget {
     final pal = _OllamaPalette.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: running ? pal.statusBorderRunning : pal.statusBorderIdle) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: running ? pal.statusBorderRunning : pal.statusBorderIdle,

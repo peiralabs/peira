@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api/changedetection_api.dart';
 import '../../core/providers/changedetection_providers.dart';
 import '../../core/providers/settings_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_panel.dart';
@@ -573,8 +574,8 @@ class _WatchPageState extends ConsumerState<_WatchPage> {
           child: SingleChildScrollView(
             child: SelectableText(
               text,
-              style: const TextStyle(
-                fontFamily: 'JetBrains Mono',
+              style: TextStyle(
+                fontFamily: monoFamily(context),
                 fontSize: 12,
               ),
             ),
@@ -714,7 +715,7 @@ class _DiffView extends StatelessWidget {
     return BrassPanel(
       child: SelectableText.rich(
         TextSpan(
-          style: const TextStyle(fontFamily: 'JetBrains Mono', fontSize: 12),
+          style: TextStyle(fontFamily: monoFamily(context), fontSize: 12),
           children: [
             for (final l in lines.take(2000))
               TextSpan(

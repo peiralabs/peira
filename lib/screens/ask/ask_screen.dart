@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/ask_api.dart';
 import '../../core/providers/settings_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/ai_status_strip.dart';
@@ -184,7 +185,7 @@ class _ReachabilityPill extends ConsumerWidget {
         : Health.offline;
     final pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: failed ? pal.pillBorderFail : pal.pillBorderUp) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: failed ? pal.pillBorderFail : pal.pillBorderUp,
@@ -283,7 +284,7 @@ class _AskBubbleFooter extends StatelessWidget {
                     horizontal: 6,
                     vertical: 1,
                   ),
-                  decoration: BoxDecoration(
+                  decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.well, color: pal.staleBorder) ?? BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
                     color: pal.staleBg,
                     border: Border.all(color: pal.staleBorder),
@@ -317,7 +318,7 @@ class _SourceChip extends StatelessWidget {
         onTap: () => _showDetails(context),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          decoration: BoxDecoration(
+          decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: pal.chipBorder) ?? BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             color: pal.chipBg,
             border: Border.all(color: pal.chipBorder),
@@ -357,7 +358,7 @@ class _SourceChip extends StatelessWidget {
               ],
               SelectableText(
                 source.ref,
-                style: const TextStyle(fontSize: 13, fontFamily: 'monospace'),
+                style: TextStyle(fontSize: 13, fontFamily: monoFamily(context)),
               ),
               const SizedBox(height: 10),
               Flexible(

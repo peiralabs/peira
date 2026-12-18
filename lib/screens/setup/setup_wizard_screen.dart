@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/build_config.dart';
 import '../../core/models/app_settings.dart';
 import '../../core/providers/settings_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/brass.dart';
 import '../../core/theme/mol_motion.dart';
 import '../../core/theme/phosphor.dart';
@@ -245,7 +246,7 @@ class _ResultPanel extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.all(MolSpace.md),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.tile, color: color.withValues(alpha: 0.55)) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(MolRadius.md),
         border: Border.all(color: color.withValues(alpha: 0.55)),
         color: color.withValues(alpha: 0.10),
@@ -294,7 +295,7 @@ class _TokenHelp extends StatelessWidget {
         const SizedBox(height: MolSpace.sm),
         Container(
           padding: const EdgeInsets.all(MolSpace.md),
-          decoration: BoxDecoration(
+          decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.tile, color: brass.hairline) ?? BoxDecoration(
             borderRadius: BorderRadius.circular(MolRadius.md),
             color: brass.bg.withValues(alpha: 0.55),
             border: Border.all(color: brass.hairline),
@@ -306,7 +307,7 @@ class _TokenHelp extends StatelessWidget {
                 child: Text(
                   commands,
                   style: TextStyle(
-                    fontFamily: 'JetBrains Mono',
+                    fontFamily: monoFamily(context),
                     fontSize: 12.5,
                     height: 1.6,
                     color: brass.textBody,

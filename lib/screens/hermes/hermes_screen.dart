@@ -5,6 +5,7 @@ import '../../core/ai/ai_chain.dart';
 import '../../core/api/hermes_api.dart';
 import '../../core/build_config.dart';
 import '../../core/providers/settings_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/ai_status_strip.dart';
@@ -197,7 +198,7 @@ class _ReachabilityPill extends ConsumerWidget {
         : Health.offline;
     final pill = Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
+      decoration: UiSkin.of(context)?.decoration(context, kind: SkinDecoration.pill, color: failed ? pal.pillBorderFail : pal.pillBorderUp) ?? BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: failed ? pal.pillBorderFail : pal.pillBorderUp,

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/pbs_api.dart';
 import '../../core/providers/pbs_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/phosphor.dart';
 import '../../core/widgets/brass_panel.dart';
@@ -159,6 +160,17 @@ class _Sparkline extends StatelessWidget {
       if (value is num) spots.add(FlSpot(i.toDouble(), value.toDouble()));
     }
     if (spots.length < 2) return const SizedBox.shrink();
+    final values = [for (final s in spots) s.y];
+    final lo = values.reduce((a, b) => a < b ? a : b);
+    final hi = values.reduce((a, b) => a > b ? a : b);
+    final skinned = UiSkin.of(context)?.seriesChart(
+      context,
+      series: [SkinSeries('used', context.brass.giltBright, values)],
+      minY: lo * .9,
+      maxY: hi == lo ? hi + 1 : hi * 1.05,
+      format: (v) => pdmBytes(v.round()),
+    );
+    if (skinned != null) return skinned;
     return ScopeFrame(child: LineChart(
       LineChartData(
         minX: spots.first.x,

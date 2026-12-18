@@ -11,6 +11,7 @@ import '../core/providers/navigation_providers.dart';
 import '../core/providers/proxmox_providers.dart';
 import '../core/providers/settings_providers.dart';
 import '../core/settings/settings_repository.dart';
+import '../core/skin/ui_skin.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/mol_motion.dart';
 import '../core/widgets/ambient_background.dart';
@@ -56,6 +57,18 @@ class AppShell extends ConsumerWidget {
   static final _tabs = AppTab.values
       .where((t) => _desktop || !t.desktopOnly)
       .toList();
+
+  /// Each hub's sub-views, for the palette and a skin's shell.
+  static final _hubSpecs = {
+    AppTab.pdm: PdmScreen.specs,
+    AppTab.pbs: PbsScreen.specs,
+    AppTab.metrics: MetricsHubScreen.specs,
+    AppTab.ai: AiScreen.specs,
+    AppTab.media: MediaScreen.specs,
+    AppTab.homeAssistant: HomeAssistantScreen.specs,
+    AppTab.vault: VaultScreen.specs,
+    AppTab.library: LibraryScreen.specs,
+  };
 
   static Widget _screenFor(AppTab t) => switch (t) {
     AppTab.dashboard => const DashboardScreen(),
@@ -184,16 +197,7 @@ class AppShell extends ConsumerWidget {
         ),
       // Hub sub-views as first-class palette targets ("plex" lands on
       // Media › Plex). A single-child hub already IS its child — skip it.
-      for (final (hub, specs) in [
-        (AppTab.pdm, PdmScreen.specs),
-        (AppTab.pbs, PbsScreen.specs),
-        (AppTab.metrics, MetricsHubScreen.specs),
-        (AppTab.ai, AiScreen.specs),
-        (AppTab.media, MediaScreen.specs),
-        (AppTab.homeAssistant, HomeAssistantScreen.specs),
-        (AppTab.vault, VaultScreen.specs),
-        (AppTab.library, LibraryScreen.specs),
-      ])
+      for (final MapEntry(key: hub, value: specs) in _hubSpecs.entries)
         if (specs.length > 1 && rail.contains(_tabs.indexOf(hub)))
           for (var s = 0; s < specs.length; s++)
             PaletteDest(
@@ -213,6 +217,60 @@ class AppShell extends ConsumerWidget {
 
     void onSelect(int i) => ref.read(selectedTabProvider.notifier).select(i);
     void onRailSelect(int r) => onSelect(rail[r]);
+
+    // A skinned family draws the whole desktop frame itself; the shortcuts
+    // and the splash gate stay the same.
+    final skin = UiSkin.of(context);
+    if (_desktop && skin != null) {
+      final skinned = skin.shell(
+        context,
+        SkinShell(
+          tabs: [
+            for (final i in rail)
+              SkinTab(
+                tab: _tabs[i],
+                index: i,
+                badge: _tabs[i] == AppTab.proxmox && stoppedCount > 0
+                    ? stoppedCount
+                    : null,
+                subTabs: [
+                  if ((_hubSpecs[_tabs[i]]?.length ?? 0) > 1)
+                    for (final spec in _hubSpecs[_tabs[i]]!) spec.label,
+                ],
+              ),
+          ],
+          selected: selectedIndex,
+          onSelect: onSelect,
+          body: IndexedStack(index: selectedIndex, children: _screens),
+          openPalette: openPalette,
+          demo: ref.watch(demoModeProvider),
+        ),
+      );
+      if (skinned != null) {
+        return CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.keyK, meta: true):
+                openPalette,
+            const SingleActivator(LogicalKeyboardKey.keyK, control: true):
+                openPalette,
+          },
+          child: Focus(
+            autofocus: true,
+            child: SplashGate(
+              enabled: settings != null,
+              child: skin.background(
+                    context,
+                    Scaffold(
+                      backgroundColor: Colors.transparent,
+                      body: skinned,
+                    ),
+                  ) ??
+                  skinned,
+            ),
+          ),
+        );
+      }
+    }
 
     if (_desktop) {
       final navDests = [

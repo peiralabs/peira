@@ -47,7 +47,7 @@ final class PdmJobsProvider
   }
 }
 
-String _$pdmJobsHash() => r'2120b8b5da8ca226359a3f8faf7547ea0087499b';
+String _$pdmJobsHash() => r'a8a6d008550063e803a2e0504f3acfc4492d7361';
 
 /// Runs PDM actions independently of screen lifetime and owns every polling
 /// timer. Jobs are keyed by `remote/vmid`, which also makes row lookup cheap.

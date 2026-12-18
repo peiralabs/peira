@@ -88,6 +88,10 @@ class ProfileStore {
   static const _activeKey = 'active_profile';
   static String _stashKey(String id, String key) => 'profile.$id.$key';
 
+  // Under the profile's own prefix, so deleting the profile removes it; it
+  // is not a settings key, so switching never stashes or swaps it.
+  static String _nodesKey(String id) => 'profile.$id.~nodes';
+
   Future<Map<String, String>> _readAll() async {
     try {
       return await _storage.readAll();
@@ -200,6 +204,27 @@ class ProfileStore {
     );
     await _write(_indexEntries(next));
     return next;
+  }
+
+  /// The Proxmox node names last seen while each profile was active. One
+  /// Prometheus/Grafana often watches several clusters; this is what lets
+  /// the app scope that shared monitoring to the active cluster.
+  Future<Map<String, Set<String>>> knownNodes() async {
+    final values = await _readAll();
+    final state = ProfileState.parse(values[_indexKey], values[_activeKey]);
+    return {
+      for (final p in state.profiles)
+        if (values[_nodesKey(p.id)] case final String raw)
+          p.id: {...(jsonDecode(raw) as List).cast<String>()},
+    };
+  }
+
+  /// Records [nodes] as profile [id]'s cluster (written only on change).
+  Future<void> rememberNodes(String id, Set<String> nodes) async {
+    final encoded = jsonEncode(nodes.toList()..sort());
+    final values = await _readAll();
+    if (values[_nodesKey(id)] == encoded) return;
+    await _write({_nodesKey(id): encoded});
   }
 
   /// Removes an inactive profile and its stash. The active profile cannot be

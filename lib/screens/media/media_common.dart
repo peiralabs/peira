@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/providers/media_providers.dart';
+import '../../core/skin/ui_skin.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/brass_panel.dart';
 import '../../core/widgets/flip_readout.dart';
@@ -219,7 +220,7 @@ class MediaQueueTile extends StatelessWidget {
                     title,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontFamily: 'JetBrains Mono',
+                      fontFamily: monoFamily(context),
                       fontSize: 13.5,
                       color: palette.ink,
                     ),

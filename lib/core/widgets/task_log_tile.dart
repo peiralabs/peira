@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/skin/ui_skin.dart';
 import '../models/proxmox_task.dart';
 import '../providers/proxmox_providers.dart';
 import '../theme/app_theme.dart';
@@ -209,7 +210,7 @@ class _TaskLogTileState extends ConsumerState<TaskLogTile> {
                                     ? '(empty log)'
                                     : _log!.join('\n'),
                                 style: TextStyle(
-                                  fontFamily: 'JetBrains Mono',
+                                  fontFamily: monoFamily(context),
                                   fontSize: 12,
                                   height: 1.45,
                                   color: brass.textBody,

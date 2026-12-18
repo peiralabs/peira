@@ -32,7 +32,7 @@ substantial portions.
 | flutter_secure_storage | BSD-3-Clause |
 | url_launcher | BSD-3-Clause |
 | connectivity_plus | BSD-3-Clause |
-| dio, riverpod family, fl_chart, xterm, flutter_pty, freezed, alchemist | MIT |
+| dio, riverpod family, fl_chart, xterm2, xterm2_core, flutter_pty, freezed, alchemist | MIT |
 | file_selector, flutter_markdown_plus | BSD-3-Clause |
 | **dbus** (transitive via connectivity_plus) | **MPL-2.0** |
 | **nm** (transitive via connectivity_plus) | **MPL-2.0** |
